@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dify FAQ Bot デモ | 社内ヘルプデスク</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Hiragino Sans', sans-serif; background: #f0f2f5; height: 100vh; display: flex; flex-direction: column; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #1e40af, #7c3aed); color: #fff; padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+  .header .logo { width: 36px; height: 36px; background: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #1e40af; font-size: 14px; }
+  .header h1 { font-size: 18px; font-weight: 600; }
+  .header .badge { background: rgba(255,255,255,0.2); padding: 2px 10px; border-radius: 12px; font-size: 12px; margin-left: 8px; }
+  .header .subtitle { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+  /* Info banner */
+  .info-banner { background: #eff6ff; border-bottom: 1px solid #bfdbfe; padding: 10px 24px; font-size: 13px; color: #1e40af; display: flex; align-items: center; gap: 8px; }
+  .info-banner .icon { font-size: 16px; }
+
+  /* Chat area */
+  .chat-container { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+
+  .message { display: flex; gap: 10px; max-width: 85%; animation: fadeIn 0.3s ease; }
+  .message.bot { align-self: flex-start; }
+  .message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .bot .avatar { background: #e0e7ff; }
+  .user .avatar { background: #dbeafe; }
+
+  .bubble { padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.6; }
+  .bot .bubble { background: #fff; border: 1px solid #e5e7eb; border-top-left-radius: 4px; }
+  .user .bubble { background: #1e40af; color: #fff; border-top-right-radius: 4px; }
+
+  .bubble h4 { font-size: 13px; color: #6b7280; margin-bottom: 6px; font-weight: 500; }
+  .bubble ul { margin: 8px 0 0 18px; font-size: 13px; }
+  .bubble ul li { margin-bottom: 4px; }
+  .bubble a { color: #2563eb; text-decoration: underline; }
+  .bubble .tag { display: inline-block; background: #f3f4f6; padding: 2px 8px; border-radius: 4px; font-size: 11px; color: #6b7280; margin-top: 8px; }
+
+  /* Quick replies */
+  .quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .quick-btn { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 6px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .quick-btn:hover { background: #1e40af; color: #fff; }
+
+  /* Typing indicator */
+  .typing { display: flex; gap: 4px; padding: 12px 16px; }
+  .typing span { width: 8px; height: 8px; background: #9ca3af; border-radius: 50%; animation: bounce 1.4s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+  /* Input area */
+  .input-area { background: #fff; border-top: 1px solid #e5e7eb; padding: 16px 24px; display: flex; gap: 10px; }
+  .input-area input { flex: 1; border: 1px solid #d1d5db; border-radius: 24px; padding: 10px 18px; font-size: 14px; outline: none; transition: border 0.2s; }
+  .input-area input:focus { border-color: #1e40af; }
+  .input-area button { background: #1e40af; color: #fff; border: none; border-radius: 50%; width: 42px; height: 42px; cursor: pointer; font-size: 18px; transition: background 0.2s; display: flex; align-items: center; justify-content: center; }
+  .input-area button:hover { background: #1e3a8a; }
+  .input-area button:disabled { background: #9ca3af; cursor: not-allowed; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 8px; font-size: 11px; color: #9ca3af; background: #fff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">D</div>
+  <div>
+    <h1>社内ヘルプデスクBot <span class="badge">Dify</span></h1>
+    <div class="subtitle">総務・人事・ITに関するFAQを自動回答します</div>
+  </div>
+</div>
+
+<div class="info-banner">
+  <span class="icon">&#9432;</span>
+  このデモはDifyで構築したFAQ対応Botのプロトタイプです。実際のDify環境ではナレッジベースと接続して動作します。
+</div>
+
+<div class="chat-container" id="chat"></div>
+
+<div class="input-area">
+  <input type="text" id="userInput" placeholder="質問を入力してください..." autocomplete="off">
+  <button id="sendBtn" onclick="sendMessage()">&#9654;</button>
+</div>
+
+<div class="footer">Powered by Dify | FAQ Bot Demo &copy; 2026</div>
+
+<script>
+const chat = document.getElementById('chat');
+const input = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+
+// FAQ Knowledge Base (mock)
+const faqDB = [
+  {
+    keywords: ['有給', '休暇', '年休', '休み'],
+    answer: `<h4>📋 有給休暇について</h4>
+有給休暇の申請は<b>社内ポータル → 勤怠管理 → 休暇申請</b>から行えます。
+<ul>
+<li>申請期限：取得日の<b>3営業日前</b>まで</li>
+<li>半日単位での取得も可能です</li>
+<li>残日数は勤怠管理画面で確認できます</li>
+</ul>
+<span class="tag">カテゴリ: 人事・勤怠</span>`,
+    followUp: ['残業申請の方法は？', '病欠の場合は？', 'フレックスタイムについて']
+  },
+  {
+    keywords: ['残業', '時間外'],
+    answer: `<h4>⏰ 残業申請について</h4>
+残業申請は<b>当日中</b>に社内ポータルから申請してください。
+<ul>
+<li>月45時間を超える場合は上長の事前承認が必要です</li>
+<li>22時以降の深夜残業は原則禁止です</li>
+<li>申請がない残業は勤怠記録に反映されません</li>
+</ul>
+<span class="tag">カテゴリ: 人事・勤怠</span>`,
+    followUp: ['有給の申請方法は？', '36協定について', 'フレックスタイムについて']
+  },
+  {
+    keywords: ['wifi', 'Wi-Fi', 'ネットワーク', 'インターネット', '接続'],
+    answer: `<h4>🌐 社内Wi-Fi接続について</h4>
+社内Wi-Fiへの接続方法：
+<ul>
+<li>SSID: <b>COMPANY-SECURE</b></li>
+<li>認証方式: 802.1X（社員ID・パスワード）</li>
+<li>ゲスト用: <b>COMPANY-GUEST</b>（総務で発行するパスコード必要）</li>
+</ul>
+接続できない場合はIT部門（内線: 5555）へご連絡ください。
+<span class="tag">カテゴリ: IT・ネットワーク</span>`,
+    followUp: ['VPN接続の設定方法は？', 'PCが遅い場合は？', 'プリンター接続方法']
+  },
+  {
+    keywords: ['vpn', 'VPN', 'リモート', 'テレワーク', '在宅'],
+    answer: `<h4>🔒 VPN・テレワーク接続について</h4>
+テレワーク時のVPN接続手順：
+<ul>
+<li>1. GlobalProtectアプリを起動</li>
+<li>2. ポータルアドレス: <b>vpn.company.co.jp</b></li>
+<li>3. 社員ID・パスワードでログイン</li>
+<li>4. 接続完了後、社内システムにアクセス可能</li>
+</ul>
+初回セットアップが必要な方はIT部門へお問い合わせください。
+<span class="tag">カテゴリ: IT・セキュリティ</span>`,
+    followUp: ['Wi-Fi接続方法は？', 'セキュリティ研修について', 'PCが遅い場合は？']
+  },
+  {
+    keywords: ['経費', '精算', '立替', '交通費'],
+    answer: `<h4>💰 経費精算について</h4>
+経費精算は<b>社内ポータル → 経費精算システム</b>から申請できます。
+<ul>
+<li>申請期限: 支出日から<b>1ヶ月以内</b></li>
+<li>領収書の原本提出が必要です（電子保存も可）</li>
+<li>5,000円以上は上長承認が必要</li>
+<li>交通費はICカード履歴の添付で代替可能</li>
+</ul>
+<span class="tag">カテゴリ: 総務・経理</span>`,
+    followUp: ['出張申請の方法は？', '社用カードについて', '予算申請の流れ']
+  },
+  {
+    keywords: ['病欠', '病気', '体調'],
+    answer: `<h4>🏥 病欠の場合の対応</h4>
+体調不良による欠勤の場合：
+<ul>
+<li>当日朝に上長へ連絡（電話 or チャット）</li>
+<li>3日以上の場合は<b>診断書</b>の提出が必要</li>
+<li>有給休暇を充当するか、欠勤扱いにするか選択可能</li>
+<li>傷病手当金の制度もあります（4日以上の場合）</li>
+</ul>
+<span class="tag">カテゴリ: 人事・福利厚生</span>`,
+    followUp: ['有給の申請方法は？', '健康診断について', '産休・育休について']
+  },
+  {
+    keywords: ['プリンター', '印刷', 'コピー'],
+    answer: `<h4>🖨️ プリンター・印刷について</h4>
+社内プリンターの利用方法：
+<ul>
+<li>各フロアの複合機を社員カードで認証して利用</li>
+<li>カラー印刷は部門ごとの月間上限あり</li>
+<li>A3印刷は3Fの大判プリンターをご利用ください</li>
+</ul>
+トナー切れ・紙詰まりの場合は総務部（内線: 3333）へ。
+<span class="tag">カテゴリ: 総務・設備</span>`,
+    followUp: ['名刺の発注方法は？', 'Wi-Fi接続方法は？', '備品の申請方法は？']
+  },
+  {
+    keywords: ['フレックス', 'コアタイム', '勤務時間'],
+    answer: `<h4>🕐 フレックスタイム制度について</h4>
+当社のフレックスタイム制度：
+<ul>
+<li>コアタイム: <b>10:00〜15:00</b></li>
+<li>フレキシブルタイム: <b>7:00〜10:00 / 15:00〜22:00</b></li>
+<li>1日の標準労働時間: 8時間</li>
+<li>月の所定労働時間内で調整可能</li>
+</ul>
+<span class="tag">カテゴリ: 人事・勤怠</span>`,
+    followUp: ['有給の申請方法は？', '残業申請の方法は？', 'テレワーク制度について']
+  }
+];
+
+const defaultAnswer = `<h4>🤔 回答が見つかりませんでした</h4>
+申し訳ございません、ご質問に対する回答がナレッジベースに見つかりませんでした。
+<ul>
+<li>別のキーワードで再度お試しください</li>
+<li>総務部（内線: 3333）へ直接お問い合わせください</li>
+<li><a href="#">問い合わせフォーム</a>から詳細をお送りください</li>
+</ul>
+<span class="tag">※ FAQは定期的に更新されます</span>`;
+
+function findAnswer(text) {
+  const t = text.toLowerCase();
+  for (const faq of faqDB) {
+    if (faq.keywords.some(k => t.includes(k.toLowerCase()))) return faq;
+  }
+  return null;
+}
+
+function addMessage(html, isUser, followUps) {
+  const div = document.createElement('div');
+  div.className = `message ${isUser ? 'user' : 'bot'}`;
+  div.innerHTML = `
+    <div class="avatar">${isUser ? '👤' : '🤖'}</div>
+    <div>
+      <div class="bubble">${html}</div>
+      ${!isUser && followUps ? `<div class="quick-replies">${followUps.map(q => `<button class="quick-btn" onclick="quickReply('${q}')">${q}</button>`).join('')}</div>` : ''}
+    </div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'message bot';
+  div.id = 'typing';
+  div.innerHTML = `<div class="avatar">🤖</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, true);
+  input.value = '';
+  sendBtn.disabled = true;
+
+  showTyping();
+
+  setTimeout(() => {
+    removeTyping();
+    const result = findAnswer(text);
+    if (result) {
+      addMessage(result.answer, false, result.followUp);
+    } else {
+      addMessage(defaultAnswer, false, ['有給について', 'Wi-Fi接続', '経費精算', 'VPN設定']);
+    }
+    sendBtn.disabled = false;
+    input.focus();
+  }, 800 + Math.random() * 700);
+}
+
+function quickReply(text) {
+  input.value = text;
+  sendMessage();
+}
+
+input.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+
+// Welcome message
+window.addEventListener('load', () => {
+  addMessage(
+    `<h4>👋 こんにちは！社内ヘルプデスクBotです</h4>
+    総務・人事・ITに関するよくある質問にお答えします。お気軽にご質問ください！`,
+    false,
+    ['有給の申請方法は？', 'Wi-Fi接続方法は？', '経費精算について', 'VPN設定方法は？']
+  );
+});
+</script>
+</body>
+</html>

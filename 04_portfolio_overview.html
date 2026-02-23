@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI活用ポートフォリオ — Yumi</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Hiragino Sans', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e1b4b 100%); padding: 80px 24px 60px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 30% 50%, rgba(99,102,241,0.08) 0%, transparent 50%), radial-gradient(circle at 70% 50%, rgba(16,163,127,0.08) 0%, transparent 50%); }
+  .hero * { position: relative; }
+  .hero .name { font-size: 14px; color: #10a37f; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .hero h1 { font-size: 42px; font-weight: 700; background: linear-gradient(135deg, #e2e8f0, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 16px; }
+  .hero p { font-size: 17px; color: #94a3b8; max-width: 600px; margin: 0 auto; }
+
+  /* Stats */
+  .stats { display: flex; justify-content: center; gap: 40px; padding: 32px 24px; background: #1e293b; border-bottom: 1px solid #334155; }
+  .stat { text-align: center; }
+  .stat .num { font-size: 32px; font-weight: 700; color: #10a37f; }
+  .stat .label { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+  /* Section */
+  .section { max-width: 1100px; margin: 0 auto; padding: 60px 24px; }
+  .section-title { font-size: 13px; color: #10a37f; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .section h2 { font-size: 28px; margin-bottom: 32px; }
+
+  /* Project cards */
+  .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .project { background: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; }
+  .project:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+  .project-banner { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; }
+  .project-banner .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .project-banner .badge { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.5); color: #10a37f; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .project-body { padding: 24px; }
+  .project-body h3 { font-size: 20px; margin-bottom: 8px; }
+  .project-body .desc { font-size: 14px; color: #94a3b8; margin-bottom: 16px; }
+  .tech-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .tech { background: #334155; padding: 3px 10px; border-radius: 4px; font-size: 11px; color: #94a3b8; }
+  .project-features { list-style: none; font-size: 13px; color: #cbd5e1; }
+  .project-features li { padding: 4px 0; padding-left: 20px; position: relative; }
+  .project-features li::before { content: '✓'; position: absolute; left: 0; color: #10a37f; font-weight: 700; }
+
+  /* Skills section */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 24px; }
+  .skill-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; text-align: center; }
+  .skill-card .icon { font-size: 32px; margin-bottom: 8px; }
+  .skill-card .name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .skill-card .level { font-size: 12px; color: #64748b; }
+  .skill-bar { height: 4px; background: #334155; border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .skill-bar .fill { height: 100%; background: linear-gradient(90deg, #10a37f, #818cf8); border-radius: 2px; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 40px 24px; border-top: 1px solid #334155; font-size: 13px; color: #475569; }
+  .footer a { color: #10a37f; text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 28px; }
+    .stats { gap: 20px; }
+    .stat .num { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="name">AI Solutions Portfolio</div>
+  <h1>AI活用 ポートフォリオ</h1>
+  <p>生成AI・LLMを活用した業務効率化ソリューションの実績集。<br>Dify / ChatGPT API / GPTs を用いたプロジェクトを紹介します。</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="num">5</div><div class="label">プロジェクト数</div></div>
+  <div class="stat"><div class="num">3</div><div class="label">使用プラットフォーム</div></div>
+  <div class="stat"><div class="num">3</div><div class="label">カスタムGPTs</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Projects</div>
+  <h2>プロジェクト一覧</h2>
+
+  <div class="projects">
+    <!-- Project 1: Dify -->
+    <div class="project">
+      <div class="project-banner" style="background: linear-gradient(135deg, #1e40af, #7c3aed);">
+        <div class="overlay" style="font-size:64px;">🤖</div>
+        <div class="badge">Dify</div>
+      </div>
+      <div class="project-body">
+        <h3>社内FAQ対応Bot</h3>
+        <div class="desc">Difyのナレッジベース機能を活用し、総務・人事・ITに関する社内FAQを自動回答するチャットボットを構築。</div>
+        <div class="tech-stack">
+          <span class="tech">Dify</span>
+          <span class="tech">RAG</span>
+          <span class="tech">ナレッジベース</span>
+          <span class="tech">LLM</span>
+        </div>
+        <ul class="project-features">
+          <li>8カテゴリ・50以上のFAQ対応</li>
+          <li>ナレッジベースによるRAG検索</li>
+          <li>クイックリプライによるUX向上</li>
+          <li>回答不能時の有人エスカレーション</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Project 2: ChatGPT API -->
+    <div class="project">
+      <div class="project-banner" style="background: linear-gradient(135deg, #065f46, #10a37f);">
+        <div class="overlay" style="font-size:64px;">💬</div>
+        <div class="badge">ChatGPT API</div>
+      </div>
+      <div class="project-body">
+        <h3>Webチャットアプリケーション</h3>
+        <div class="desc">ChatGPT APIを活用したWebベースのチャットインターフェース。ストリーミング表示・トークン管理・コスト推定機能付き。</div>
+        <div class="tech-stack">
+          <span class="tech">OpenAI API</span>
+          <span class="tech">GPT-4o</span>
+          <span class="tech">JavaScript</span>
+          <span class="tech">HTML/CSS</span>
+        </div>
+        <ul class="project-features">
+          <li>リアルタイムストリーミング表示</li>
+          <li>モデル切替（GPT-4o / 4o-mini / 3.5）</li>
+          <li>トークンカウント＆コスト推定</li>
+          <li>コードブロックのシンタックス表示</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Project 3: GPT 1 -->
+    <div class="project">
+      <div class="project-banner" style="background: linear-gradient(135deg, #1e3a5f, #3b82f6);">
+        <div class="overlay" style="font-size:64px;">📝</div>
+        <div class="badge">GPTs</div>
+      </div>
+      <div class="project-body">
+        <h3>議事録自動整理GPT</h3>
+        <div class="desc">会議メモや音声文字起こしテキストから、構造化された議事録を自動生成。決定事項・アクションアイテムを自動抽出。</div>
+        <div class="tech-stack">
+          <span class="tech">GPTs</span>
+          <span class="tech">プロンプト設計</span>
+          <span class="tech">Code Interpreter</span>
+        </div>
+        <ul class="project-features">
+          <li>定型フォーマットでの自動整理</li>
+          <li>決定事項・アクションアイテム抽出</li>
+          <li>英語版議事録の同時生成</li>
+          <li>曖昧箇所の自動マーキング</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Project 4: GPT 2 -->
+    <div class="project">
+      <div class="project-banner" style="background: linear-gradient(135deg, #92400e, #f59e0b);">
+        <div class="overlay" style="font-size:64px;">✉️</div>
+        <div class="badge">GPTs</div>
+      </div>
+      <div class="project-body">
+        <h3>ビジネスメール作成アシスタント</h3>
+        <div class="desc">宛先・目的・トーンを指定するだけで、適切なビジネスメールを自動生成。日本語・英語の両方に対応。</div>
+        <div class="tech-stack">
+          <span class="tech">GPTs</span>
+          <span class="tech">プロンプト設計</span>
+          <span class="tech">テンプレート</span>
+        </div>
+        <ul class="project-features">
+          <li>8種類のメールテンプレート対応</li>
+          <li>敬語レベルの自動調整</li>
+          <li>日英バイリンガル対応</li>
+          <li>ビジネスマナーポイント解説</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Project 5: GPT 3 -->
+    <div class="project">
+      <div class="project-banner" style="background: linear-gradient(135deg, #581c87, #a855f7);">
+        <div class="overlay" style="font-size:64px;">📋</div>
+        <div class="badge">GPTs</div>
+      </div>
+      <div class="project-body">
+        <h3>タスク優先度判定GPT</h3>
+        <div class="desc">タスクリストを分析し、アイゼンハワーマトリクスに基づいて優先順位を判定。実行可能なスケジュール提案付き。</div>
+        <div class="tech-stack">
+          <span class="tech">GPTs</span>
+          <span class="tech">プロンプト設計</span>
+          <span class="tech">DALL-E</span>
+          <span class="tech">Code Interpreter</span>
+        </div>
+        <ul class="project-features">
+          <li>アイゼンハワーマトリクス分類</li>
+          <li>所要時間の自動推定</li>
+          <li>1日スケジュールの自動生成</li>
+          <li>ポモドーロ対応モード</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Skills</div>
+  <h2>スキルセット</h2>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="icon">🧠</div>
+      <div class="name">プロンプトエンジニアリング</div>
+      <div class="level">Advanced</div>
+      <div class="skill-bar"><div class="fill" style="width:85%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="icon">🔧</div>
+      <div class="name">Dify / ノーコードAI</div>
+      <div class="level">Intermediate</div>
+      <div class="skill-bar"><div class="fill" style="width:70%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="icon">🌐</div>
+      <div class="name">ChatGPT API</div>
+      <div class="level">Intermediate</div>
+      <div class="skill-bar"><div class="fill" style="width:65%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="icon">⚡</div>
+      <div class="name">GPTs Builder</div>
+      <div class="level">Advanced</div>
+      <div class="skill-bar"><div class="fill" style="width:80%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="icon">📊</div>
+      <div class="name">業務プロセス設計</div>
+      <div class="level">Advanced</div>
+      <div class="skill-bar"><div class="fill" style="width:85%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="icon">💻</div>
+      <div class="name">HTML / CSS / JS</div>
+      <div class="level">Intermediate</div>
+      <div class="skill-bar"><div class="fill" style="width:60%"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>AI活用ポートフォリオ &copy; 2026 — Built with passion for AI-driven solutions</p>
+</div>
+
+</body>
+</html>

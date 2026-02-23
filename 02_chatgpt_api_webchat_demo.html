@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatGPT API Web Chat デモ</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Hiragino Sans', sans-serif; background: #343541; height: 100vh; display: flex; flex-direction: column; color: #ececf1; }
+
+  /* Sidebar */
+  .layout { display: flex; height: 100vh; }
+  .sidebar { width: 260px; background: #202123; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .sidebar .new-chat { border: 1px solid #565869; border-radius: 6px; padding: 12px; cursor: pointer; font-size: 14px; color: #ececf1; display: flex; align-items: center; gap: 8px; transition: background 0.2s; }
+  .sidebar .new-chat:hover { background: #2a2b32; }
+  .sidebar h3 { font-size: 12px; color: #8e8ea0; padding: 8px 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .sidebar .chat-item { padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #c5c5d2; transition: background 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar .chat-item:hover, .sidebar .chat-item.active { background: #343541; }
+  .sidebar .model-info { margin-top: auto; padding: 12px; border-top: 1px solid #565869; font-size: 12px; color: #8e8ea0; }
+  .sidebar .model-info .model-name { color: #10a37f; font-weight: 600; }
+
+  /* Main area */
+  .main { flex: 1; display: flex; flex-direction: column; }
+
+  /* Top bar */
+  .topbar { background: #343541; border-bottom: 1px solid #565869; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar .model-select { background: #40414f; border: 1px solid #565869; color: #ececf1; padding: 6px 12px; border-radius: 6px; font-size: 13px; }
+  .topbar .demo-badge { background: #10a37f; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+
+  /* Chat */
+  .chat-area { flex: 1; overflow-y: auto; }
+  .msg-row { padding: 24px 0; }
+  .msg-row.bot { background: #444654; }
+  .msg-inner { max-width: 768px; margin: 0 auto; padding: 0 24px; display: flex; gap: 16px; }
+  .msg-avatar { width: 30px; height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+  .msg-row.user .msg-avatar { background: #5436DA; }
+  .msg-row.bot .msg-avatar { background: #10a37f; }
+  .msg-content { font-size: 15px; line-height: 1.75; flex: 1; }
+  .msg-content pre { background: #1e1e2e; border-radius: 8px; padding: 16px; margin: 12px 0; overflow-x: auto; font-size: 13px; font-family: 'Fira Code', monospace; }
+  .msg-content code { background: #1e1e2e; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+  .msg-content .code-header { background: #2d2d3f; padding: 6px 12px; border-radius: 8px 8px 0 0; font-size: 12px; color: #8e8ea0; display: flex; justify-content: space-between; margin-top: 12px; }
+  .msg-content .code-header + pre { margin-top: 0; border-radius: 0 0 8px 8px; }
+
+  /* Streaming effect */
+  .streaming .cursor { display: inline-block; width: 7px; height: 18px; background: #ececf1; animation: blink 0.8s infinite; margin-left: 2px; vertical-align: text-bottom; }
+  @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+  /* Input */
+  .input-wrapper { padding: 16px 24px 24px; background: #343541; }
+  .input-box { max-width: 768px; margin: 0 auto; position: relative; }
+  .input-box textarea { width: 100%; background: #40414f; border: 1px solid #565869; border-radius: 12px; padding: 14px 48px 14px 18px; color: #ececf1; font-size: 15px; font-family: inherit; resize: none; outline: none; min-height: 52px; max-height: 200px; line-height: 1.5; }
+  .input-box textarea:focus { border-color: #10a37f; }
+  .input-box textarea::placeholder { color: #8e8ea0; }
+  .input-box .send-btn { position: absolute; right: 12px; bottom: 10px; background: #10a37f; border: none; color: #fff; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: opacity 0.2s; }
+  .input-box .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .input-box .send-btn:hover:not(:disabled) { background: #0d8c6d; }
+  .disclaimer { text-align: center; font-size: 12px; color: #8e8ea0; margin-top: 8px; }
+  .disclaimer a { color: #8e8ea0; text-decoration: underline; }
+
+  /* Token counter */
+  .token-info { max-width: 768px; margin: 0 auto; display: flex; justify-content: space-between; font-size: 11px; color: #565869; padding: 4px 0; }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .msg-inner { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="new-chat" onclick="resetChat()">✚ New chat</div>
+    <h3>Today</h3>
+    <div class="chat-item active">Python関数の作り方</div>
+    <div class="chat-item">売上レポートの分析</div>
+    <div class="chat-item">英文メールの翻訳</div>
+    <h3>Yesterday</h3>
+    <div class="chat-item">SQLクエリの最適化</div>
+    <div class="chat-item">プレゼン構成の相談</div>
+    <div class="model-info">
+      Model: <span class="model-name">GPT-4o</span><br>
+      <span style="font-size:11px; color:#565869;">Demo Mode（APIキー不要）</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <select class="model-select" id="modelSelect">
+        <option value="gpt-4o">GPT-4o</option>
+        <option value="gpt-4o-mini">GPT-4o-mini</option>
+        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+      </select>
+      <span class="demo-badge">DEMO MODE</span>
+    </div>
+
+    <div class="chat-area" id="chatArea"></div>
+
+    <div class="input-wrapper">
+      <div class="token-info">
+        <span id="tokenCount">Tokens: 0 / 128,000</span>
+        <span id="costEstimate">推定コスト: $0.000</span>
+      </div>
+      <div class="input-box">
+        <textarea id="userInput" placeholder="メッセージを入力..." rows="1" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">▶</button>
+      </div>
+      <div class="disclaimer">ChatGPT API デモ版 — 実際のAPI呼び出しは行われません。応答はモックデータです。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const chatArea = document.getElementById('chatArea');
+const input = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+let totalTokens = 0;
+let isStreaming = false;
+
+// Mock responses
+const mockResponses = {
+  'python': {
+    text: `Pythonで関数を作成する基本的な方法をご紹介します。\n\nPythonでは \`def\` キーワードを使って関数を定義します。`,
+    code: { lang: 'python', content: `def greet(name: str, greeting: str = "こんにちは") -> str:\n    """挨拶メッセージを返す関数"""\n    return f"{greeting}、{name}さん！"\n\n# 使用例\nresult = greet("太郎")\nprint(result)  # こんにちは、太郎さん！\n\nresult2 = greet("花子", "おはよう")\nprint(result2)  # おはよう、花子さん！` },
+    after: `\n\nポイント：\n• 型ヒント（\`str\`, \`-> str\`）を使うことで、コードの可読性が向上します\n• デフォルト引数（\`greeting: str = "こんにちは"\`）で柔軟な呼び出しが可能です\n• docstringで関数の説明を記述するのがベストプラクティスです`,
+    tokens: 245
+  },
+  'sql': {
+    text: `SQLクエリを最適化するためのポイントをいくつかご紹介します。`,
+    code: { lang: 'sql', content: `-- Before: 遅いクエリ\nSELECT * FROM orders\nWHERE YEAR(created_at) = 2024\nAND customer_id IN (SELECT id FROM customers WHERE status = 'active');\n\n-- After: 最適化されたクエリ\nSELECT o.id, o.amount, o.created_at\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.id\nWHERE o.created_at >= '2024-01-01'\n  AND o.created_at < '2025-01-01'\n  AND c.status = 'active'\nINDEX hint: orders(created_at, customer_id);` },
+    after: `\n\n最適化のポイント：\n• \`SELECT *\` を避け、必要なカラムのみ取得\n• サブクエリをJOINに変換\n• 関数ベースの条件を範囲条件に変換（インデックスが使えるように）\n• 適切なインデックスの設計`,
+    tokens: 312
+  },
+  'メール': {
+    text: `ビジネスメールの英訳例をご紹介します。\n\n日本語原文に対する自然な英語表現をお作りします。丁寧さのレベルもご指定いただけます。\n\n例えば「お忙しいところ恐れ入りますが」という表現は、英語では以下のように表現できます：`,
+    code: { lang: 'text', content: `日本語: お忙しいところ恐れ入りますが、ご確認のほどよろしくお願いいたします。\n\n英語 (Formal):\nI appreciate your time and would be grateful if you could review this at your earliest convenience.\n\n英語 (Semi-formal):\nI know you're busy, but I'd appreciate it if you could take a look when you get a chance.\n\n英語 (Casual):\nWhen you have a moment, could you check this out? Thanks!` },
+    after: `\n\nビジネスメールで使える便利な表現：\n• "Please find attached..." = 添付ファイルをご確認ください\n• "I hope this email finds you well" = お元気でお過ごしのことと存じます\n• "Looking forward to hearing from you" = ご返信をお待ちしております`,
+    tokens: 287
+  },
+  'default': {
+    text: `ご質問ありがとうございます。\n\nこちらはChatGPT APIを使ったWebチャットのデモ版です。実際の環境では、OpenAI APIを通じてGPT-4oモデルが応答を生成します。\n\nこのデモでは以下のキーワードに反応します：\n• 「Python」— Pythonプログラミングのサンプル\n• 「SQL」— SQLクエリの最適化例\n• 「メール」— ビジネスメール翻訳の例\n\nお試しください！`,
+    tokens: 150
+  }
+};
+
+function findMockResponse(text) {
+  const t = text.toLowerCase();
+  if (t.includes('python') || t.includes('関数') || t.includes('コード')) return mockResponses['python'];
+  if (t.includes('sql') || t.includes('クエリ') || t.includes('データベース')) return mockResponses['sql'];
+  if (t.includes('メール') || t.includes('翻訳') || t.includes('英語') || t.includes('英文')) return mockResponses['メール'];
+  return mockResponses['default'];
+}
+
+function addRow(content, isUser) {
+  const row = document.createElement('div');
+  row.className = `msg-row ${isUser ? 'user' : 'bot'}`;
+  row.innerHTML = `
+    <div class="msg-inner">
+      <div class="msg-avatar">${isUser ? '👤' : '✦'}</div>
+      <div class="msg-content">${content}</div>
+    </div>`;
+  chatArea.appendChild(row);
+  chatArea.scrollTop = chatArea.scrollHeight;
+  return row;
+}
+
+function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function streamText(element, text, speed = 18) {
+  for (let i = 0; i < text.length; i++) {
+    element.innerHTML = formatText(text.slice(0, i + 1)) + '<span class="cursor"></span>';
+    chatArea.scrollTop = chatArea.scrollHeight;
+    await new Promise(r => setTimeout(r, speed + Math.random() * 10));
+  }
+  element.innerHTML = formatText(text);
+}
+
+function formatText(text) {
+  return text
+    .replace(/\n/g, '<br>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/• /g, '&bull; ');
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || isStreaming) return;
+
+  isStreaming = true;
+  sendBtn.disabled = true;
+  input.value = '';
+  autoResize(input);
+
+  addRow(escapeHtml(text), true);
+
+  const response = findMockResponse(text);
+
+  // Build full content
+  let fullText = response.text;
+  let htmlContent = '';
+
+  if (response.code) {
+    fullText += `\n\n[CODE:${response.code.lang}]\n${response.code.content}\n[/CODE]`;
+  }
+  if (response.after) {
+    fullText += response.after;
+  }
+
+  // Create bot row
+  const botRow = addRow('<span class="cursor"></span>', false);
+  const contentEl = botRow.querySelector('.msg-content');
+  contentEl.classList.add('streaming');
+
+  // Stream the pre-code text
+  let displayed = '';
+  const preCodeText = response.text;
+  for (let i = 0; i < preCodeText.length; i++) {
+    displayed += preCodeText[i];
+    let html = formatText(displayed);
+    html += '<span class="cursor"></span>';
+    contentEl.innerHTML = html;
+    chatArea.scrollTop = chatArea.scrollHeight;
+    await new Promise(r => setTimeout(r, 15 + Math.random() * 10));
+  }
+
+  // Add code block if exists
+  if (response.code) {
+    let html = formatText(preCodeText);
+    html += `<div class="code-header"><span>${response.code.lang}</span><span style="cursor:pointer">📋 Copy</span></div><pre>${escapeHtml(response.code.content)}</pre>`;
+    if (response.after) {
+      // Stream after text
+      const afterText = response.after;
+      for (let i = 0; i < afterText.length; i++) {
+        contentEl.innerHTML = formatText(preCodeText) +
+          `<div class="code-header"><span>${response.code.lang}</span><span style="cursor:pointer">📋 Copy</span></div><pre>${escapeHtml(response.code.content)}</pre>` +
+          formatText(afterText.slice(0, i + 1)) + '<span class="cursor"></span>';
+        chatArea.scrollTop = chatArea.scrollHeight;
+        await new Promise(r => setTimeout(r, 12 + Math.random() * 8));
+      }
+      contentEl.innerHTML = formatText(preCodeText) +
+        `<div class="code-header"><span>${response.code.lang}</span><span style="cursor:pointer">📋 Copy</span></div><pre>${escapeHtml(response.code.content)}</pre>` +
+        formatText(response.after);
+    } else {
+      contentEl.innerHTML = html;
+    }
+  } else {
+    contentEl.innerHTML = formatText(preCodeText);
+  }
+
+  contentEl.classList.remove('streaming');
+
+  // Update tokens
+  totalTokens += (response.tokens || 150);
+  document.getElementById('tokenCount').textContent = `Tokens: ${totalTokens.toLocaleString()} / 128,000`;
+  const cost = (totalTokens / 1000000 * 5).toFixed(4);
+  document.getElementById('costEstimate').textContent = `推定コスト: $${cost}`;
+
+  isStreaming = false;
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+function resetChat() {
+  chatArea.innerHTML = '';
+  totalTokens = 0;
+  document.getElementById('tokenCount').textContent = 'Tokens: 0 / 128,000';
+  document.getElementById('costEstimate').textContent = '推定コスト: $0.000';
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+}
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+</script>
+</body>
+</html>
